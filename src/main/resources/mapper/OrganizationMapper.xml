@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.library.mapper.OrganizationMapper">
+
+    <select id="selectAll"
+            resultType="com.example.library.entity.Organization">
+        SELECT id, name, contact_info, status, remark,
+               create_time, update_time
+        FROM organization
+        ORDER BY id DESC
+    </select>
+
+    <select id="selectById"
+            resultType="com.example.library.entity.Organization">
+        SELECT id, name, contact_info, status, remark,
+               create_time, update_time
+        FROM organization
+        WHERE id = #{id}
+    </select>
+
+    <insert id="insert"
+            useGeneratedKeys="true"
+            keyProperty="id">
+        INSERT INTO organization (
+            name, contact_info, status, remark,
+            create_time, update_time
+        )
+        VALUES (
+            #{name}, #{contactInfo},
+            COALESCE(#{status}, 1), #{remark},
+            NOW(), NOW()
+        )
+    </insert>
+
+    <update id="update">
+        UPDATE organization
+        SET name = #{name},
+            contact_info = #{contactInfo},
+            status = #{status},
+            remark = #{remark},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM organization
+        WHERE id = #{id}
+    </delete>
+
+</mapper>

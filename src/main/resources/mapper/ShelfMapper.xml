@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.library.mapper.ShelfMapper">
+
+    <select id="selectAll"
+            resultType="com.example.library.entity.Shelf">
+        SELECT id, shelf_code, name, location, layer_count,
+               qr_token, status, remark, create_time, update_time
+        FROM shelf
+        ORDER BY id DESC
+    </select>
+
+    <select id="selectById"
+            resultType="com.example.library.entity.Shelf">
+        SELECT id, shelf_code, name, location, layer_count,
+               qr_token, status, remark, create_time, update_time
+        FROM shelf
+        WHERE id = #{id}
+    </select>
+
+    <insert id="insert"
+            useGeneratedKeys="true"
+            keyProperty="id">
+        INSERT INTO shelf (
+            shelf_code, name, location, layer_count,
+            qr_token, status, remark, create_time, update_time
+        )
+        VALUES (
+            #{shelfCode}, #{name}, #{location},
+            COALESCE(#{layerCount}, 1),
+            #{qrToken},
+            COALESCE(#{status}, 1),
+            #{remark}, NOW(), NOW()
+        )
+    </insert>
+
+    <update id="update">
+        UPDATE shelf
+        SET shelf_code = #{shelfCode},
+            name = #{name},
+            location = #{location},
+            layer_count = #{layerCount},
+            qr_token = #{qrToken},
+            status = #{status},
+            remark = #{remark},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM shelf
+        WHERE id = #{id}
+    </delete>
+
+</mapper>

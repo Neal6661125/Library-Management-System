@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.library.mapper.PersonMapper">
+
+    <select id="selectAll"
+            resultType="com.example.library.entity.Person">
+        SELECT id, organization_id, name, phone, rank_name,
+               status, remark, create_time, update_time
+        FROM person
+        ORDER BY id DESC
+    </select>
+
+    <select id="selectById"
+            resultType="com.example.library.entity.Person">
+        SELECT id, organization_id, name, phone, rank_name,
+               status, remark, create_time, update_time
+        FROM person
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectByOrgAndName"
+            resultType="com.example.library.entity.Person">
+        SELECT id, organization_id, name, phone, rank_name,
+               status, remark, create_time, update_time
+        FROM person
+        WHERE organization_id = #{organizationId}
+          AND name = #{name}
+    </select>
+
+    <insert id="insert"
+            useGeneratedKeys="true"
+            keyProperty="id">
+        INSERT INTO person (
+            organization_id, name, phone, rank_name,
+            status, remark, create_time, update_time
+        )
+        VALUES (
+            #{organizationId}, #{name}, #{phone}, #{rankName},
+            COALESCE(#{status}, 1), #{remark}, NOW(), NOW()
+        )
+    </insert>
+
+    <update id="update">
+        UPDATE person
+        SET organization_id = #{organizationId},
+            name = #{name},
+            phone = #{phone},
+            rank_name = #{rankName},
+            status = #{status},
+            remark = #{remark},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM person
+        WHERE id = #{id}
+    </delete>
+
+</mapper>

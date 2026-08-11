@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.library.mapper.BorrowRecordMapper">
+
+    <select id="selectAll"
+            resultType="com.example.library.entity.BorrowRecord">
+        SELECT
+            id,
+            person_id,
+            organization_id,
+            book_copy_id,
+            borrow_time,
+            due_time,
+            actual_return_time,
+            borrow_shelf_id,
+            borrow_shelf_layer,
+            return_shelf_id,
+            return_shelf_layer,
+            status,
+            renew_count,
+            create_time,
+            update_time
+        FROM borrow_record
+        ORDER BY id DESC
+    </select>
+
+    <select id="selectById"
+            resultType="com.example.library.entity.BorrowRecord">
+        SELECT
+            id,
+            person_id,
+            organization_id,
+            book_copy_id,
+            borrow_time,
+            due_time,
+            actual_return_time,
+            borrow_shelf_id,
+            borrow_shelf_layer,
+            return_shelf_id,
+            return_shelf_layer,
+            status,
+            renew_count,
+            create_time,
+            update_time
+        FROM borrow_record
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectByCondition"
+            resultType="com.example.library.entity.BorrowRecord"
+            parameterType="com.example.library.dto.BorrowRecordQuery">
+        SELECT
+            id,
+            person_id,
+            organization_id,
+            book_copy_id,
+            borrow_time,
+            due_time,
+            actual_return_time,
+            borrow_shelf_id,
+            borrow_shelf_layer,
+            return_shelf_id,
+            return_shelf_layer,
+            status,
+            renew_count,
+            create_time,
+            update_time
+        FROM borrow_record
+        <where>
+            <if test="personId != null">
+                AND person_id = #{personId}
+            </if>
+            <if test="organizationId != null">
+                AND organization_id = #{organizationId}
+            </if>
+            <if test="bookCopyId != null">
+                AND book_copy_id = #{bookCopyId}
+            </if>
+            <if test="borrowShelfId != null">
+                AND borrow_shelf_id = #{borrowShelfId}
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+            <if test="startTime != null">
+                AND borrow_time &gt;= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND borrow_time &lt;= #{endTime}
+            </if>
+        </where>
+        ORDER BY id DESC
+    </select>
+
+    <select id="countUnreturnedByPersonId"
+            resultType="int">
+        SELECT COUNT(*)
+        FROM borrow_record
+        WHERE person_id = #{personId}
+          AND status IN (0, 1)
+    </select>
+
+    <select id="countOverdueByPersonId"
+            resultType="int">
+        SELECT COUNT(*)
+        FROM borrow_record
+        WHERE person_id = #{personId}
+          AND status IN (0, 1)
+          AND due_time &lt; NOW()
+    </select>
+
+    <insert id="insert"
+            useGeneratedKeys="true"
+            keyProperty="id">
+        INSERT INTO borrow_record (
+            person_id,
+            organization_id,
+            book_copy_id,
+            borrow_time,
+            due_time,
+            actual_return_time,
+            borrow_shelf_id,
+            borrow_shelf_layer,
+            return_shelf_id,
+            return_shelf_layer,
+            status,
+            renew_count,
+            create_time,
+            update_time
+        )
+        VALUES (
+            #{personId},
+            #{organizationId},
+            #{bookCopyId},
+            #{borrowTime},
+            #{dueTime},
+            #{actualReturnTime},
+            #{borrowShelfId},
+            #{borrowShelfLayer},
+            #{returnShelfId},
+            #{returnShelfLayer},
+            COALESCE(#{status}, 0),
+            COALESCE(#{renewCount}, 0),
+            NOW(),
+            NOW()
+        )
+    </insert>
+
+    <update id="updateReturned">
+        UPDATE borrow_record
+        SET actual_return_time = #{actualReturnTime},
+            return_shelf_id = #{returnShelfId},
+            return_shelf_layer = #{returnShelfLayer},
+            status = 2,
+            update_time = NOW()
+        WHERE id = #{id}
+          AND person_id = #{personId}
+          AND status IN (0, 1)
+    </update>
+
+    <update id="updateRenewed">
+        UPDATE borrow_record
+        SET due_time = #{dueTime},
+            renew_count = renew_count + 1,
+            update_time = NOW()
+        WHERE id = #{id}
+          AND status = 0
+          AND renew_count = 0
+          AND due_time &gt;= NOW()
+    </update>
+
+    <update id="updateOverdueStatus">
+        UPDATE borrow_record
+        SET status = 1,
+            update_time = NOW()
+        WHERE status = 0
+          AND due_time &lt; NOW()
+    </update>
+
+</mapper>

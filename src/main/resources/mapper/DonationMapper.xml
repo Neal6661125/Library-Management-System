@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.library.mapper.DonationMapper">
+
+    <select id="selectAll"
+            resultType="com.example.library.entity.Donation">
+        SELECT id, book_title, quantity, anonymous,
+               person_id, organization_id, directed,
+               directed_location, status, remark,
+               create_time, update_time
+        FROM donation
+        ORDER BY id DESC
+    </select>
+
+    <select id="selectById"
+            resultType="com.example.library.entity.Donation">
+        SELECT id, book_title, quantity, anonymous,
+               person_id, organization_id, directed,
+               directed_location, status, remark,
+               create_time, update_time
+        FROM donation
+        WHERE id = #{id}
+    </select>
+
+    <insert id="insert"
+            useGeneratedKeys="true"
+            keyProperty="id">
+        INSERT INTO donation (
+            book_title, quantity, anonymous,
+            person_id, organization_id, directed,
+            directed_location, status, remark,
+            create_time, update_time
+        )
+        VALUES (
+            #{bookTitle}, #{quantity}, #{anonymous},
+            #{personId}, #{organizationId}, #{directed},
+            #{directedLocation}, COALESCE(#{status}, 0), #{remark},
+            NOW(), NOW()
+        )
+    </insert>
+
+    <update id="updateStatus">
+        UPDATE donation
+        SET status = #{status},
+            remark = #{remark},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM donation WHERE id = #{id}
+    </delete>
+
+</mapper>

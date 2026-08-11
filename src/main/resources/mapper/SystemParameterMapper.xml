@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.library.mapper.SystemParameterMapper">
+
+    <select id="selectAll"
+            resultType="com.example.library.entity.SystemParameter">
+        SELECT id, param_name, param_value, description,
+               create_time, update_time
+        FROM system_parameter
+        ORDER BY id ASC
+    </select>
+
+    <select id="selectByName"
+            resultType="com.example.library.entity.SystemParameter">
+        SELECT id, param_name, param_value, description,
+               create_time, update_time
+        FROM system_parameter
+        WHERE param_name = #{paramName}
+    </select>
+
+    <update id="updateValueByName">
+        UPDATE system_parameter
+        SET param_value = #{paramValue},
+            update_time = NOW()
+        WHERE param_name = #{paramName}
+    </update>
+
+</mapper>

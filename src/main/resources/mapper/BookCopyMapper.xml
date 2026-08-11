@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.library.mapper.BookCopyMapper">
+
+    <select id="selectAll"
+            resultType="com.example.library.entity.BookCopy">
+        SELECT
+            id,
+            book_code,
+            catalog_id,
+            shelf_id,
+            shelf_layer,
+            physical_status,
+            shelving_status,
+            borrowing_status,
+            remark,
+            create_time,
+            update_time
+        FROM book_copy
+        ORDER BY id DESC
+    </select>
+
+    <select id="selectById"
+            resultType="com.example.library.entity.BookCopy">
+        SELECT
+            id,
+            book_code,
+            catalog_id,
+            shelf_id,
+            shelf_layer,
+            physical_status,
+            shelving_status,
+            borrowing_status,
+            remark,
+            create_time,
+            update_time
+        FROM book_copy
+        WHERE id = #{id}
+    </select>
+
+    <insert id="insert"
+            useGeneratedKeys="true"
+            keyProperty="id">
+        INSERT INTO book_copy (
+            book_code,
+            catalog_id,
+            shelf_id,
+            shelf_layer,
+            physical_status,
+            shelving_status,
+            borrowing_status,
+            remark,
+            create_time,
+            update_time
+        )
+        VALUES (
+            #{bookCode},
+            #{catalogId},
+            #{shelfId},
+            #{shelfLayer},
+            COALESCE(#{physicalStatus}, 0),
+            COALESCE(#{shelvingStatus}, 0),
+            COALESCE(#{borrowingStatus}, 0),
+            #{remark},
+            NOW(),
+            NOW()
+        )
+    </insert>
+
+    <update id="update">
+        UPDATE book_copy
+        SET
+            book_code       = #{bookCode},
+            catalog_id      = #{catalogId},
+            shelf_id        = #{shelfId},
+            shelf_layer     = #{shelfLayer},
+            physical_status = #{physicalStatus},
+            shelving_status = #{shelvingStatus},
+            borrowing_status = #{borrowingStatus},
+            remark          = #{remark},
+            update_time     = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="markAsBorrowedIfAvailable">
+        UPDATE book_copy
+        SET
+            borrowing_status = 1,
+            update_time      = NOW()
+        WHERE id = #{id}
+          AND physical_status = 0
+          AND shelving_status = 1
+          AND borrowing_status = 0
+    </update>
+
+    <update id="markAsAvailable">
+        UPDATE book_copy
+        SET borrowing_status = 0,
+            update_time = NOW()
+        WHERE id = #{id}
+          AND borrowing_status IN (1, 2)
+    </update>
+
+    <update id="markOverdueBorrowedCopies">
+        UPDATE book_copy copy
+        INNER JOIN borrow_record record
+                ON record.book_copy_id = copy.id
+        SET copy.borrowing_status = 2,
+            copy.update_time = NOW()
+        WHERE record.status = 1
+          AND record.actual_return_time IS NULL
+          AND copy.borrowing_status = 1
+    </update>
+
+    <!-- 上架：必须在架且未借出 -->
+    <update id="shelveIfAllowed">
+        UPDATE book_copy
+        SET shelf_id         = #{shelfId},
+            shelf_layer      = #{shelfLayer},
+            shelving_status  = 1,
+            update_time      = NOW()
+        WHERE id = #{id}
+          AND shelving_status IN (0, 2)
+          AND borrowing_status = 0
+    </update>
+
+    <!-- 下架：必须在架且未借出 -->
+    <update id="unshelveIfAllowed">
+        UPDATE book_copy
+        SET shelving_status = 2,
+            update_time     = NOW()
+        WHERE id = #{id}
+          AND shelving_status = 1
+          AND borrowing_status = 0
+    </update>
+
+    <!-- 标记丢失：必须未借出 -->
+    <update id="markLostIfAllowed">
+        UPDATE book_copy
+        SET physical_status = 1,
+            update_time     = NOW()
+        WHERE id = #{id}
+          AND physical_status = 0
+          AND borrowing_status = 0
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM book_copy
+        WHERE id = #{id}
+    </delete>
+
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM book_copy
+    </select>
+
+    <select id="countByShelvingStatus" resultType="int">
+        SELECT COUNT(*) FROM book_copy WHERE shelving_status = #{status}
+    </select>
+
+    <select id="countByBorrowingStatus" resultType="int">
+        SELECT COUNT(*) FROM book_copy WHERE borrowing_status = #{status}
+    </select>
+
+    <select id="countByPhysicalStatus" resultType="int">
+        SELECT COUNT(*) FROM book_copy WHERE physical_status = #{status}
+    </select>
+
+</mapper>

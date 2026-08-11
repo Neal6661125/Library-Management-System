@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f8f5f0">
+  <meta name="description" content="墨卷图书借阅管理系统">
+  <title>墨卷 · 图书借阅管理</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='7' y='7' width='50' height='50' fill='%23c41e3a'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='34' fill='white'%3E%E5%A2%A8%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Liu+Jian+Mao+Cao&family=Ma+Shan+Zheng&family=Zhi+Mang+Xing&family=ZCOOL+KuaiLe&family=Noto+Serif+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="paper-noise" aria-hidden="true"></div>
+
+  <section id="loginView" class="login-view">
+    <div class="login-landscape" aria-hidden="true">
+      <div class="sun"></div>
+      <div class="mountain mountain-far"></div>
+      <div class="mountain mountain-mid"></div>
+      <div class="mountain mountain-near"></div>
+      <div class="mist mist-one"></div>
+      <div class="mist mist-two"></div>
+      <div class="flying-birds">⌁　⌁</div>
+    </div>
+    <div class="login-poem vertical-text" aria-hidden="true">
+      <span>开卷有益</span><i></i><span>墨香致远</span>
+    </div>
+    <div class="login-intro">
+      <p class="eyebrow">LIBRARY · COLLECTION</p>
+      <h1>墨卷</h1>
+      <p class="login-lead">一方书架，藏万里山河<br>一页清墨，续人间文脉</p>
+      <div class="ink-line"></div>
+      <p class="login-caption">图书借阅管理系统</p>
+    </div>
+
+    <div class="login-card-wrap">
+      <form id="loginForm" class="login-card">
+        <div class="seal seal-large" aria-hidden="true"><span>藏<br>书</span></div>
+        <p class="form-kicker">馆员入口</p>
+        <h2>静候君归</h2>
+        <p class="form-subtitle">请输入管理员账号进入系统</p>
+
+        <label class="ink-field">
+          <span>账号</span>
+          <input id="username" name="username" type="text" autocomplete="username" placeholder="请输入账号" required>
+        </label>
+        <label class="ink-field">
+          <span>密码</span>
+          <input id="password" name="password" type="password" autocomplete="current-password" placeholder="请输入密码" required>
+          <button id="togglePassword" class="field-action" type="button" aria-label="显示或隐藏密码">见</button>
+        </label>
+        <p id="loginError" class="form-error" role="alert"></p>
+        <button id="loginButton" class="brush-button brush-button-dark" type="submit">
+          <span>入 卷</span><i>→</i>
+        </button>
+        <button id="demoButton" class="text-button" type="button">先以演示数据游览</button>
+        <p class="demo-hint">初始账号 admin · 密码 admin123</p>
+      </form>
+    </div>
+  </section>
+
+  <div id="appShell" class="app-shell is-hidden">
+    <div id="mobileScrim" class="mobile-scrim"></div>
+    <aside id="sidebar" class="sidebar">
+      <div class="brand">
+        <div class="seal seal-small"><span>墨<br>卷</span></div>
+        <div>
+          <strong>墨卷</strong>
+          <small>LIBRARY ADMIN</small>
+        </div>
+      </div>
+
+      <nav id="mainNav" class="main-nav" aria-label="主导航">
+        <p class="nav-label">总览</p>
+        <a class="nav-item active" href="#dashboard" data-route="dashboard"><i>序</i><span>工作台</span></a>
+
+        <p class="nav-label">馆藏</p>
+        <a class="nav-item" href="#catalogs" data-route="catalogs"><i>目</i><span>书目管理</span></a>
+        <a class="nav-item" href="#copies" data-route="copies"><i>册</i><span>实体图书</span></a>
+        <a class="nav-item" href="#categories" data-route="categories"><i>类</i><span>图书分类</span></a>
+        <a class="nav-item" href="#shelves" data-route="shelves"><i>架</i><span>书架管理</span></a>
+
+        <p class="nav-label">流转</p>
+        <a class="nav-item" href="#borrows" data-route="borrows"><i>借</i><span>借阅记录</span><b id="overdueBadge" class="nav-badge">0</b></a>
+        <a class="nav-item" href="#donations" data-route="donations"><i>赠</i><span>捐赠审核</span><b id="donationBadge" class="nav-badge red">0</b></a>
+
+        <p class="nav-label">名录</p>
+        <a class="nav-item" href="#organizations" data-route="organizations"><i>组</i><span>单位管理</span></a>
+        <a class="nav-item" href="#persons" data-route="persons"><i>人</i><span>人员管理</span></a>
+
+        <p class="nav-label">系统</p>
+        <a class="nav-item" href="#sms" data-route="sms"><i>信</i><span>短信记录</span></a>
+        <a class="nav-item" href="#params" data-route="params"><i>参</i><span>系统参数</span></a>
+        <a class="nav-item" href="#logs" data-route="logs"><i>迹</i><span>操作日志</span></a>
+      </nav>
+
+      <div class="sidebar-foot">
+        <button class="h5-entry" type="button" data-route-link="h5">
+          <i>扫</i>
+          <span><strong>移动借阅台</strong><small>预览扫码端 H5</small></span>
+          <b>↗</b>
+        </button>
+        <blockquote>“书犹药也，善读之可以医愚。”</blockquote>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <div class="topbar-title">
+          <button id="menuButton" class="icon-button menu-button" type="button" aria-label="打开导航">☰</button>
+          <div>
+            <p id="breadcrumb">墨卷 / 总览</p>
+            <h2 id="pageTitle">工作台</h2>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <div id="connectionChip" class="connection-chip"><i></i><span>真实接口</span></div>
+          <button class="icon-button" type="button" data-action="refresh" title="刷新当前页面">↻</button>
+          <div class="user-menu">
+            <button id="userButton" type="button">
+              <span id="userAvatar">管</span>
+              <span><strong id="realName">系统管理员</strong><small id="userRole">超级管理员</small></span>
+              <i>⌄</i>
+            </button>
+            <div id="userPopover" class="user-popover">
+              <button type="button" data-route-link="h5">预览移动端</button>
+              <button type="button" data-action="logout">退出登录</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div id="loadingBar" class="loading-bar"></div>
+      <section id="pageContent" class="page-content" aria-live="polite"></section>
+      <footer class="app-footer"><span>墨卷图书借阅管理系统</span><i></i><span>以书会友 · 以文化人</span></footer>
+    </main>
+  </div>
+
+  <dialog id="formDialog" class="ink-dialog">
+    <form id="entityForm" method="dialog">
+      <header>
+        <div><p id="dialogKicker">馆藏维护</p><h3 id="dialogTitle">新增记录</h3></div>
+        <button class="dialog-close" type="button" data-dialog-close aria-label="关闭">×</button>
+      </header>
+      <div id="dialogBody" class="dialog-body"></div>
+      <footer>
+        <button class="ghost-button" type="button" data-dialog-close>取消</button>
+        <button id="dialogSubmit" class="brush-button brush-button-dark compact" type="submit">保存</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="confirmDialog" class="ink-dialog confirm-dialog">
+    <div class="confirm-mark">!</div>
+    <h3 id="confirmTitle">确认操作</h3>
+    <p id="confirmMessage"></p>
+    <footer>
+      <button id="confirmCancel" class="ghost-button" type="button">再想想</button>
+      <button id="confirmOk" class="brush-button brush-button-red compact" type="button">确认</button>
+    </footer>
+  </dialog>
+
+  <dialog id="qrDialog" class="ink-dialog qr-dialog">
+    <button class="dialog-close" type="button" data-qr-close aria-label="关闭">×</button>
+    <p>书架专属凭证</p>
+    <h3 id="qrTitle">书架二维码</h3>
+    <div id="qrFrame" class="qr-frame"></div>
+    <small>用户扫码后可进入移动借阅台</small>
+    <button id="downloadQr" class="brush-button brush-button-dark compact" type="button">下载二维码</button>
+  </dialog>
+
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
